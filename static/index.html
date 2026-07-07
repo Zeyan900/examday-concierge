@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExamDay Concierge - CBSE Class 12 Physics Agent</title>
+    <!-- Google Fonts: Inter and Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Warning Banner for API Key -->
+        <div id="api-warning-banner" class="warning-banner hidden">
+            <div class="warning-content">
+                <span class="warning-icon">⚠️</span>
+                <span class="warning-text"><strong>Gemini API Key Missing:</strong> Please create a <code>.env</code> file in the project root and add <code>GEMINI_API_KEY=your_key</code>, then restart the server.</span>
+            </div>
+        </div>
+
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-logo-group">
+                <div class="logo-orb"></div>
+                <div>
+                    <h1 class="app-title">ExamDay Concierge</h1>
+                    <p class="app-subtitle">CBSE Class 12 Physics Revision Agent</p>
+                </div>
+            </div>
+            <div class="header-status-group">
+                <span id="model-badge" class="status-badge">Model: Loading...</span>
+                <span id="status-dot" class="status-indicator-dot offline"></span>
+            </div>
+        </header>
+
+        <!-- Main Workspace Grid -->
+        <main class="workspace-grid">
+            
+            <!-- Left Panel: Control Center & Progress Tracker -->
+            <section class="control-panel panel">
+                <div class="panel-header">
+                    <h2>Revision Control Center</h2>
+                    <button id="btn-reset-plan" class="btn btn-secondary btn-xs hidden">Reset Plan</button>
+                </div>
+                
+                <div class="panel-body">
+                    <!-- Intake Form (Shown when no plan active) -->
+                    <div id="intake-form-container">
+                        <form id="intake-form" class="intake-form">
+                            <div class="form-group">
+                                <label for="days-input">Days Remaining</label>
+                                <input type="number" id="days-input" min="1" max="30" value="5" required>
+                                <span class="input-helper">How many days until the exam?</span>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="hours-input">Hours per Day</label>
+                                <input type="number" id="hours-input" min="1" max="24" step="0.5" value="4" required>
+                                <span class="input-helper">Daily study hours available</span>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Weak Topics (weighted heavily)</label>
+                                <div class="weak-topics-list">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" name="weak-topic" value="Mechanics">
+                                        <span>1. Mechanics</span>
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" name="weak-topic" value="Current Electricity">
+                                        <span>2. Current Electricity</span>
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" name="weak-topic" value="Magnetism">
+                                        <span>3. Magnetism</span>
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" name="weak-topic" value="Modern Physics">
+                                        <span>4. Modern Physics</span>
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" name="weak-topic" value="Quantum Mechanics">
+                                        <span>5. Quantum Mechanics</span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary btn-block" style="margin-top: 1rem;">
+                                <span>Generate Schedule</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Plan Dashboard (Shown when active plan exists) -->
+                    <div id="plan-dashboard-container" class="hidden">
+                        <!-- Progress Card -->
+                        <div class="card progress-card">
+                            <div class="progress-info">
+                                <span class="progress-label">Revision Completion</span>
+                                <span id="progress-percentage" class="progress-val">0%</span>
+                            </div>
+                            <div class="progress-bar-container">
+                                <div id="progress-bar-fill" class="progress-bar-fill" style="width: 0%"></div>
+                            </div>
+                            <p class="progress-details-text">Day 0 of 5 • 0 of 5 topics mastered</p>
+                        </div>
+
+                        <!-- Syllabus Checklist -->
+                        <div class="syllabus-section">
+                            <h3>Syllabus Status</h3>
+                            <ul class="topic-list">
+                                <li class="topic-item" data-topic="Mechanics">
+                                    <div class="topic-meta">
+                                        <span class="topic-name">1. Mechanics</span>
+                                        <span class="topic-desc">Electrostatics, Gravitation links</span>
+                                    </div>
+                                    <span class="topic-status badge status-pending">Pending</span>
+                                </li>
+                                <li class="topic-item" data-topic="Current Electricity">
+                                    <div class="topic-meta">
+                                        <span class="topic-name">2. Current Electricity</span>
+                                        <span class="topic-desc">Ohm's law, Kirchhoff's laws, Circuits</span>
+                                    </div>
+                                    <span class="topic-status badge status-pending">Pending</span>
+                                </li>
+                                <li class="topic-item" data-topic="Magnetism">
+                                    <div class="topic-meta">
+                                        <span class="topic-name">3. Magnetism</span>
+                                        <span class="topic-desc">Magnetic effects, EMI, AC currents</span>
+                                    </div>
+                                    <span class="topic-status badge status-pending">Pending</span>
+                                </li>
+                                <li class="topic-item" data-topic="Modern Physics">
+                                    <div class="topic-meta">
+                                        <span class="topic-name">4. Modern Physics</span>
+                                        <span class="topic-desc">Dual nature of matter, Atoms & Nuclei</span>
+                                    </div>
+                                    <span class="topic-status badge status-pending">Pending</span>
+                                </li>
+                                <li class="topic-item" data-topic="Quantum Mechanics">
+                                    <div class="topic-meta">
+                                        <span class="topic-name">5. Quantum Mechanics</span>
+                                        <span class="topic-desc">Photoelectric effect, Wave-particle duality</span>
+                                    </div>
+                                    <span class="topic-status badge status-pending">Pending</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel: Main Content Panel with Tabs -->
+            <section class="chat-panel panel">
+                <div class="panel-header-tabs">
+                    <button class="tab-btn active" id="btn-tab-schedule" data-tab="tab-schedule">📅 Revision Schedule</button>
+                    <button class="tab-btn" id="btn-tab-chat" data-tab="tab-chat">💬 AI Tutor Chat</button>
+                    <div style="flex-grow: 1;"></div>
+                    <span id="chat-status" class="badge badge-normal">Idle</span>
+                </div>
+                
+                <!-- Tab 1: Revision Schedule -->
+                <div id="tab-schedule" class="tab-content active">
+                    <div class="panel-body schedule-body">
+                        <div id="schedule-placeholder" class="no-plan-placeholder">
+                            <div class="placeholder-icon">📅</div>
+                            <h3>No Active Revision Plan</h3>
+                            <p>Fill out the Revision Control Center form on the left to generate your personalized board exam revision schedule.</p>
+                        </div>
+                        <div id="schedule-list" class="schedule-list hidden">
+                            <!-- Cards will be dynamically inserted here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 2: AI Tutor Chat -->
+                <div id="tab-chat" class="tab-content">
+                    <div class="panel-body chat-body">
+                        <!-- Chat Message Area -->
+                        <div id="chat-messages" class="chat-messages">
+                            <div class="message system-message">
+                                <div class="message-content">
+                                    <p>👋 <strong>Welcome to ExamDay Concierge!</strong> I am your CBSE Class 12 Physics revision companion. Ask me any conceptual questions, request practice problems, or start planning your revision schedule.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chat Input Form -->
+                        <form id="chat-input-form" class="chat-input-form">
+                            <input 
+                                type="text" 
+                                id="chat-input" 
+                                placeholder="Ask a question (e.g., Explain Kirchhoff's Current Law)..." 
+                                required 
+                                autocomplete="off"
+                            >
+                            <button type="submit" id="btn-send" class="btn btn-send">
+                                <span>Send</span>
+                                <svg class="send-icon" viewBox="0 0 24 24" width="18" height="18">
+                                    <path fill="currentColor" d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                                </svg>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Bottom Full-Width Panel: Agent Reasoning Console -->
+            <section class="reasoning-panel panel">
+                <div class="panel-header">
+                    <h2>Agent Decision & Reasoning Console</h2>
+                    <span class="badge badge-warning">Live Log</span>
+                </div>
+                <div class="panel-body console-body">
+                    <div id="console-log" class="console-log">
+                        <div class="console-line system-line">[SYSTEM] Initializing console listener... ready.</div>
+                        <div class="console-line info-line">[INFO] Awaiting user interaction. Decisions and API calls will be logged here.</div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

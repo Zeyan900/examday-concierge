@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+data/state.json
+.DS_Store
+.system_generated/
+browser/
+tasks/
+walkthrough.md
+task.md
+implementation_plan.md
